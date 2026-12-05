@@ -158,7 +158,7 @@ DERIVED = {
                              {"device_class": "duration", "unit_of_measurement": "min", "state_class": "total_increasing"}),
     "programm":             ("Betriebsart", "sensor",
                              {"device_class": "enum", "icon": "mdi:radiator",
-                              "options": sorted(set(PROGRAMME.values())), "expire_after": 600}),
+                              "options": sorted(set(PROGRAMME.values())) + ["unbekannt"], "expire_after": 600}),
     "mischer_alarm":        ("Mischer reagiert nicht", "binary_sensor", {"device_class": "problem"}),
     "uhr_abweichung":       ("Uhr-Abweichung Heizung", "sensor",
                              {"unit_of_measurement": "min", "state_class": "measurement",
@@ -262,7 +262,9 @@ class Olymp:
         self.edges(key, old, val, now)
         self.send(key, val, now)
         if key == "programmschalter":
-            self.send("programm", PROGRAMME.get(val, f"unbekannt ({val})"), now)
+            if val not in PROGRAMME:
+                print(f"Unbekannte Betriebsart {val} - bitte melden", flush=True)
+            self.send("programm", PROGRAMME.get(val, "unbekannt"), now)
 
     def clock(self, raw, now):
         """Uhrzeit vom Bus (Low-Byte Stunde, High-Byte Minute) mit echter Zeit vergleichen."""
