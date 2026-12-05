@@ -1,0 +1,105 @@
+# Elster-CAN-Bus an Olymp / Elfatherm (E6, BM8)
+
+Erkenntnisse aus Mitschnitten und Lese-Abfragen an einer Anlage (Olymp H220, Elfatherm E6 in RegelStar 2000, Bedienmodul BM8 für Heizkreis 2 mit Mischer). An anderen Anlagen können Adressen und Indizes abweichen.
+
+## Bus
+
+- 20 kbit/s, Standard-IDs (11 bit), meist 7 Datenbytes
+- **CAN-ID = Absender**
+
+## Telegrammaufbau
+
+```
+Byte 0   = (Empfänger >> 7) << 4  |  Typ
+Byte 1   = Empfänger & 0x7F            (0x79 = an alle)
+Byte 2   = Index                       (0xFA = erweiterter Index folgt)
+Byte 3/4 = Wert (16 bit, big-endian)   bzw. bei 0xFA: Index hi/lo
+Byte 5/6 = —                           bzw. bei 0xFA: Wert hi/lo
+```
+
+Typ: `0` schreiben/senden, `1` lesen (Anfrage), `2` Antwort, `6`/`7` Anmeldung
+
+Werte:
+- Temperaturen in 1/10 °C, vorzeichenbehaftet (`0xFFED` = −1,9 °C)
+- Statuswerte (0x51–0x5E, 0x58, 0x59) **little-endian**: `01 00` = 1
+- `0xFFFF` = unbekannt / nicht vorhanden (E6), `0x8000` = nicht vorhanden (BM8)
+- Uhrzeit (Index 0x09): Low-Byte = Stunde, High-Byte = Minute
+
+## Teilnehmer
+
+| ID | Gerät |
+|---|---|
+| `0x180` | Regler E6 (Kessel) |
+| `0x302` | Bedienmodul BM8 (Buskennung 2) |
+| `0x602` | Heizkreis 2 / Mischer (sendet nur, beantwortet keine Anfragen) |
+| `0x780` | Zeitgeber – vom BM8 als ZEITMASTER, alle 5 min Zeit und Datum |
+| `0x680` | PC-Adresse. Das BM8 schickt Fehlermeldungen dorthin und sendet beim Neustart selbst einmal mit dieser ID. Für eigene Abfragen besser `0x700` nehmen. |
+
+Das BM8 sendet alle 10 Minuten `66 02 FD 08` und `67 02 FD 01`.
+
+## Mitgehörte Werte (Sammel-Rundspruch alle 2–7 min, Status zusätzlich bei Änderung)
+
+| Absender | Index | Bedeutung |
+|---|---|---|
+| E6 | 0x0C | Außentemperatur (auch von HK2) |
+| E6 | 0x0D | Kessel-Isttemperatur |
+| E6 | 0x0E | Warmwasser-Isttemperatur |
+| E6 | 0x51 | Brenner / Warmwasser-Ladung (1 = an) |
+| E6 | 0x52 | Heizkreispumpe (auch von HK2) |
+| E6 | 0x01 | Fehlermeldung (0 = OK) |
+| BM8 → E6 | 0x02 | Kessel-Anforderung des Heizkreises (Vorlauf-Soll + Kurvenabstand) |
+| BM8 → HK2 | 0x04 | Vorlauf-Solltemperatur |
+| BM8 | 0x58 | Betriebsart (2; beim Neustart 0) |
+| BM8 | 0x59 | Warmwasser-Freigabe nach WW-Zeitprogramm (1 = frei) |
+| HK2 | 0x0F | Vorlauf-Isttemperatur |
+| HK2 | 0x56 | Mischer fährt → Vorlauf wärmer |
+| HK2 | 0x57 | Mischer fährt → Vorlauf kälter |
+| 0x780 / BM8 | 0x09, 0x0121–0x0126 | Uhrzeit, Wochentag, Tag, Monat, Jahr, Stunde, Minute |
+
+Die Richtung von 0x56/0x57 wurde aus der Wirkung bestimmt (Vorlauf steigt/fällt). Wie der Relaistest am Regler „Mischer auf/zu“ benennt, ist dabei egal.
+
+## Lese-Anfragen
+
+- **E6 versteht nur kurze Indizes (< 0x100):** `31 00 0E 0C FD 00 00`. Auf die erweiterte Form (`31 00 FA 00 0E 0C FD`) antwortet er mit `.. .. FA FF FF FF FF`.
+- **BM8 versteht beide Formen**, auch erweiterte Indizes.
+- `0C FD` ist der Platzhalter, den das BM8 in seinen Anfragen verwendet.
+- Antwort an den Absender, z. B. an 0x700: Byte 0/1 = `E2 00`.
+
+### E6 (Scan 0x00–0xFF)
+
+| Index | Beispiel | Bedeutung |
+|---|---|---|
+| 0x02 | 65,0 | Kessel-Soll des Reglers |
+| 0x03 | 65,0 | Warmwasser-Soll des Reglers |
+| 0x0B | 0x0305 | Geräte-ID |
+| 0x10 | 0x0151 | Gerätekonfiguration |
+| 0x16 | 7,7 | Feststoffkessel-Fühler |
+| 0x17 | 34,5 | unklar (nicht Puffer unten – vermutlich Rücklauf) |
+| 0x18 | −40,0 | kein Fühler |
+| 0x5A | 2 | Speicher-Status |
+
+### BM8 (Scan 0x0000–0x02FF)
+
+| Index | Beispiel | Bedeutung |
+|---|---|---|
+| 0x05 / 0x06 / 0x07 | 21,0 / 21,0 / 20,0 | Raum-Soll 1 / 2 / 3 |
+| 0x08 | 18,5 | Absenktemperatur |
+| 0x0A | 05.12. | Datum |
+| 0x11 | 22,2 | Raumtemperatur am BM8 |
+| 0x13, 0x013E | 60,0 | Warmwasser-Soll im BM8 |
+| 0x22 | 5,0 | Kurvenabstand |
+| 0x28 / 0x29 | 80 / 10 | max. / min. Vorlauftemperatur |
+| 0x2A / 0x2B | 30 / 120 | Mischer KP / TN |
+| 0x010E | 119 | Heizkurve × 100 (1,19) |
+| 0x0112 | 11 (little-endian) | Programmschalter (vermutlich Automatik) |
+| 0x0116 / 0x0117 | 19,0 / 10,0 | Heizgrenze Tag / Nacht |
+| 0x013D | 15,0 | Abwesenheitstemperatur |
+| 0x02F3 | 0x0602 | Adresse des Heizkreises |
+
+Die Brennerzähler, die das BM8 im Menü anzeigt (Laufzeit / Starts), wurden im Bereich 0x0000–0x02FF nicht gefunden.
+
+## Beobachtungen an der Anlage
+
+- Das Warmwasser-Zeitprogramm des Kesselreglers gilt **zusätzlich** zu dem des BM8 (laut BM8-Anleitung). Steht der Kessel auf „Sonnenprogramm“, ist Warmwasser rund um die Uhr freigegeben.
+- Der Kessel nutzt sein eigenes Warmwasser-Soll (hier 65 °C), auch wenn im BM8 ein niedrigerer Wert steht.
+- Ein Zapfen an einer Frischwasserstation mit Durchflussschalter erzeugt kein eigenes Telegramm. Es zeigt sich nur über das Absinken der Warmwasser-Temperatur.

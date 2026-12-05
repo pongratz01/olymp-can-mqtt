@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.ini
+!*.ini.example
+olymp-zaehler.json
+*.txt
+ElsterTable.inc

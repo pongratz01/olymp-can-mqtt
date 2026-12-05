@@ -1,0 +1,26 @@
+[mqtt]
+# IP-Adresse von Home Assistant (Mosquitto-Add-on)
+host = 192.168.1.10
+port = 1883
+user = olymp
+password = HIER_PASSWORT
+topic = olymp
+discovery_prefix = homeassistant
+
+[can]
+iface = can0
+
+[kessel]
+# Oeldurchsatz der Duese: gph x 3,785 x Wurzel(Pumpendruck / 7 bar)
+# Beispiel 0,50 gph bei 10 bar -> ca. 2,26 l/h
+oel_liter_pro_stunde = 2.26
+# Mischer-Alarm: Vorlauf so viele K ueber Soll ...
+alarm_vorlauf_ueber_soll = 8
+# ... fuer so viele Minuten, bei laufender Pumpe
+alarm_minuten = 30
+
+[abfrage]
+# false = nur mithoeren (sendet nichts)
+# true  = zusaetzlich einige Werte regelmaessig per LESE-Anfrage holen (can0 ohne listen-only)
+aktiv = false
+absender = 0x700

@@ -1,0 +1,19 @@
+[Unit]
+Description=Olymp-Kessel: CAN-Bus mithoeren -> MQTT
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+# Benutzer an deinen Pi anpassen
+User=pi
+# can0 nur hochfahren, wenn es noch nicht laeuft (laufender candump bleibt unberuehrt).
+# listen-only off: noetig fuer die Lese-Anfragen ([abfrage] aktiv = true)
+ExecStartPre=+/bin/sh -c 'ip link show can0 | grep -q "[<,]UP[,>]" || { ip link set can0 down; ip link set can0 type can bitrate 20000 listen-only off restart-ms 100; ip link set can0 up; }'
+ExecStart=/usr/bin/python3 /opt/olymp-can-mqtt/olymp_mqtt.py --config /etc/olymp-mqtt.ini
+StateDirectory=olymp-mqtt
+Restart=always
+RestartSec=15
+
+[Install]
+WantedBy=multi-user.target
