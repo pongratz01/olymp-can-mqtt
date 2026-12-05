@@ -49,7 +49,7 @@ Das BM8 sendet alle 10 Minuten `66 02 FD 08` und `67 02 FD 01`.
 | E6 | 0x01 | Fehlermeldung (0 = OK) |
 | BM8 → E6 | 0x02 | Kessel-Anforderung des Heizkreises (Vorlauf-Soll + Kurvenabstand) |
 | BM8 → HK2 | 0x04 | Vorlauf-Solltemperatur |
-| BM8 | 0x58 | Betriebsart (2; beim Neustart 0) |
+| BM8 | 0x58 | Status (meist 2; beim Neustart 0, beim Umschalten der Betriebsart kurz 3) |
 | BM8 | 0x59 | Warmwasser-Freigabe nach WW-Zeitprogramm (1 = frei) |
 | HK2 | 0x0F | Vorlauf-Isttemperatur |
 | HK2 | 0x56 | Mischer fährt → Vorlauf wärmer |
@@ -91,7 +91,7 @@ Die Richtung von 0x56/0x57 wurde aus der Wirkung bestimmt (Vorlauf steigt/fällt
 | 0x28 / 0x29 | 80 / 10 | max. / min. Vorlauftemperatur |
 | 0x2A / 0x2B | 30 / 120 | Mischer KP / TN |
 | 0x010E | 119 | Heizkurve × 100 (1,19) |
-| 0x0112 | 11 (little-endian) | Programmschalter (vermutlich Automatik) |
+| 0x0112 | 11 (little-endian) | Betriebsart: 1 Bereitschaft, 3 Nachtbetrieb, 4 Sommerbetrieb, 5 Tagbetrieb, 11 Automatik 1, 12 Automatik 2 (am Gerät bestätigt) |
 | 0x0116 / 0x0117 | 19,0 / 10,0 | Heizgrenze Tag / Nacht |
 | 0x013D | 15,0 | Abwesenheitstemperatur |
 | 0x02F3 | 0x0602 | Adresse des Heizkreises |
@@ -101,6 +101,10 @@ Die Brennerzähler, die das BM8 im Menü anzeigt (Laufzeit / Starts), wurden im 
 ## Feststoffkessel-Funktion (P28 = 1, P29 = 50 °C)
 
 Die Pumpe des Festbrennstoffkessels läuft erst, wenn der Ofen (0x16) heiß genug ist, und taktet dann. Solange sie läuft, ist der Ölbrenner gesperrt. Ein eigenes Status-Telegramm für diese Pumpe wurde noch nicht beobachtet; Kandidaten sind die bisher immer 0 stehenden Statuswerte 0x53/0x55/0x5B/0x5D/0x5E des E6.
+
+## Betriebsart umschalten
+
+Am BM8 wird eine Betriebsart 5 s nach dem letzten Tastendruck wirksam. Das BM8 schickt dann sofort einen neuen Vorlauf-Soll (0x04 an HK2) und eine neue Kessel-Anforderung (0x02 an E6). Bereitschaft setzt zusätzlich die Warmwasser-Freigabe (0x59) auf 0, Bereitschaft und Sommer senken den Vorlauf-Soll auf rund 21 °C. Beim Durchblättern des Info-Menüs fragt das BM8 die angezeigten Werte (0x0C, 0x0D, 0x02, 0x0E, 0x03, 0x0F) bei E6 und HK2 ab.
 
 ## Beobachtungen an der Anlage
 

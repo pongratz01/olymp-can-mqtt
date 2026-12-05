@@ -22,7 +22,7 @@ import struct
 import sys
 import time
 
-VERSION = "0.2.1"
+VERSION = "0.3.0"
 DEVICE_ID = "olymp_h220"
 
 # ---------------------------------------------------------------- Elster-Protokoll
@@ -122,12 +122,22 @@ BUS_VALUES = {
     "heizgrenze_tag":    ("Heizgrenze Tag (BM8)",        BM8, 0x0116, "t", "sensor", dict(T, expire=10800, entity_category="diagnostic")),
     "heizgrenze_nacht":  ("Heizgrenze Nacht (BM8)",      BM8, 0x0117, "t", "sensor", dict(T, expire=10800, entity_category="diagnostic")),
     "programmschalter":  ("Programmschalter BM8 (0x0112)", BM8, 0x0112, "n", "sensor",
-                          dict(expire=10800, icon="mdi:cog-outline", entity_category="diagnostic")),
-    "betriebsart":       ("Betriebsart BM8 (0x58)",      BM8, 0x58, "n", "sensor",
+                          dict(expire=600, icon="mdi:cog-outline", entity_category="diagnostic")),
+    "betriebsart":       ("Status 0x58 (BM8)",      BM8, 0x58, "n", "sensor",
                           dict(expire=1200, icon="mdi:cog-outline", entity_category="diagnostic")),
 }
 BY_SOURCE = {(v[1], v[2]): k for k, v in BUS_VALUES.items()}
 NAMES = {E6: "E6", BM8: "BM8", HK2: "HK2"}
+
+# Programmschalter des BM8 (Index 0x0112, little-endian) - am Geraet bestaetigt
+PROGRAMME = {
+    1: "Bereitschaft",
+    3: "Nachtbetrieb",
+    4: "Sommerbetrieb",
+    5: "Tagbetrieb",
+    11: "Automatik 1",
+    12: "Automatik 2",
+}
 
 DERIVED = {
     "brenner_starts":       ("Brennerstarts gesamt", "sensor",
@@ -146,6 +156,9 @@ DERIVED = {
                              {"state_class": "total_increasing", "icon": "mdi:valve"}),
     "mischer_laufzeit_heute": ("Mischer-Laufzeit heute", "sensor",
                              {"device_class": "duration", "unit_of_measurement": "min", "state_class": "total_increasing"}),
+    "programm":             ("Betriebsart", "sensor",
+                             {"device_class": "enum", "icon": "mdi:radiator",
+                              "options": sorted(set(PROGRAMME.values())), "expire_after": 600}),
     "mischer_alarm":        ("Mischer reagiert nicht", "binary_sensor", {"device_class": "problem"}),
     "uhr_abweichung":       ("Uhr-Abweichung Heizung", "sensor",
                              {"unit_of_measurement": "min", "state_class": "measurement",
@@ -160,7 +173,8 @@ POLL = [
     (BM8, 0x11, 120),      # Raumtemperatur am BM8
     (E6, 0x02, 300), (E6, 0x03, 300), (E6, 0x16, 300), (E6, 0x17, 300),
     (BM8, 0x05, 3600), (BM8, 0x08, 3600), (BM8, 0x13, 3600),
-    (BM8, 0x010E, 3600), (BM8, 0x0116, 3600), (BM8, 0x0117, 3600), (BM8, 0x0112, 3600),
+    (BM8, 0x0112, 60),     # Betriebsart
+    (BM8, 0x010E, 3600), (BM8, 0x0116, 3600), (BM8, 0x0117, 3600),
 ]
 POLL_GAP = 1.0         # s zwischen zwei Anfragen
 
@@ -247,6 +261,8 @@ class Olymp:
         self.v[key] = (val, now)
         self.edges(key, old, val, now)
         self.send(key, val, now)
+        if key == "programmschalter":
+            self.send("programm", PROGRAMME.get(val, f"unbekannt ({val})"), now)
 
     def clock(self, raw, now):
         """Uhrzeit vom Bus (Low-Byte Stunde, High-Byte Minute) mit echter Zeit vergleichen."""

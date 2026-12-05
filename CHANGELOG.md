@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.3.0
+- Neue Entität „Betriebsart“ im Klartext (Bereitschaft, Automatik 1/2, Tag-, Nacht-, Sommerbetrieb), jede Minute abgefragt
+- 0x58 heißt jetzt „Status 0x58 (BM8)“
+
 ## 0.2.1
 - Fühler 0x17 als „Fühler Feststoff-Zulauf“ zugeordnet
 - Protokoll: Feststoffkessel-Funktion beschrieben
