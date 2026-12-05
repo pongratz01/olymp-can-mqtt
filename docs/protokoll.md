@@ -86,7 +86,9 @@ Die Richtung von 0x56/0x57 wurde aus der Wirkung bestimmt (Vorlauf steigt/fällt
 | 0x08 | 18,5 | Absenktemperatur |
 | 0x0A | 05.12. | Datum |
 | 0x11 | 22,2 | Raumtemperatur am BM8 |
-| 0x13, 0x013E | 60,0 | Warmwasser-Soll im BM8 |
+| 0x12 | 18,0 nachts | Raum-Soll aktuell? (tagsüber 18,7 gesehen – noch unklar) |
+| 0x6E | 2 / 1 | Heizkreis-Status: 2 = Heizbetrieb, 1 = Absenkbetrieb (vorläufig, je ein Messpunkt) |
+| 0x13, 0x013E | 60,0 | Warmwasser-Soll im BM8 – laut Anleitung nur für Heizkreis 1; bei HK2 ohne Wirkung, es gilt das WW-Soll am Kessel (E6 0x03) |
 | 0x22 | 5,0 | Kurvenabstand |
 | 0x28 / 0x29 | 80 / 10 | max. / min. Vorlauftemperatur |
 | 0x2A / 0x2B | 30 / 120 | Mischer KP / TN |
@@ -105,6 +107,10 @@ Die Pumpe des Festbrennstoffkessels läuft erst, wenn der Ofen (0x16) heiß genu
 ## Betriebsart umschalten
 
 Am BM8 wird eine Betriebsart 5 s nach dem letzten Tastendruck wirksam. Das BM8 schickt dann sofort einen neuen Vorlauf-Soll (0x04 an HK2) und eine neue Kessel-Anforderung (0x02 an E6). Bereitschaft setzt zusätzlich die Warmwasser-Freigabe (0x59) auf 0, Bereitschaft und Sommer senken den Vorlauf-Soll auf rund 21 °C. Beim Durchblättern des Info-Menüs fragt das BM8 die angezeigten Werte (0x0C, 0x0D, 0x02, 0x0E, 0x03, 0x0F) bei E6 und HK2 ab.
+
+## Tag / Absenkung
+
+Beim Wechsel in die Absenkung (Heizprogramm 22:00) senkt das BM8 den Vorlauf-Soll (0x04) und die Kessel-Anforderung (0x02) um rund 5 K – auf denselben Wert wie im Nachtbetrieb. Ein eigenes Telegramm dafür wird nicht gesendet; der Zustand lässt sich über BM8 0x6E abfragen. Der Drehknopf am BM8 verschiebt die Raum-Solltemperatur im Heizbetrieb (auch mit RAUMEINFL = 0, weil der Vorlauf-Soll aus Außentemperatur und Raum-Soll berechnet wird), nicht aber die Absenktemperatur.
 
 ## Beobachtungen an der Anlage
 

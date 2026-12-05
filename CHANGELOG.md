@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.4.0
+- Neue Entität „Heizbetrieb“ (Heizbetrieb / Absenkbetrieb) aus BM8 0x6E, jede Minute (vorläufige Zuordnung)
+- Diagnose: Heizkreis-Status 0x6E, Raum-Soll aktuell 0x12
+- WW-Soll des BM8 als „ohne Wirkung bei HK2“ gekennzeichnet
+
 ## 0.3.0
 - Neue Entität „Betriebsart“ im Klartext (Bereitschaft, Automatik 1/2, Tag-, Nacht-, Sommerbetrieb), jede Minute abgefragt
 - 0x58 heißt jetzt „Status 0x58 (BM8)“
