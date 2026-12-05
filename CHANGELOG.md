@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.2.1
+- Fühler 0x17 als „Fühler Feststoff-Zulauf“ zugeordnet
+- Protokoll: Feststoffkessel-Funktion beschrieben
+
 ## 0.2.0
 - Optionale Lese-Abfragen (`[abfrage] aktiv = true`, Absender 0x700): Raumtemperatur BM8, Feststoffkessel, Kessel-/WW-Soll, Heizkurve, Heizgrenzen, Raum-Soll, Absenktemperatur, Programmschalter
 - WW-Ist zusätzlich jede Minute

@@ -73,8 +73,8 @@ Die Richtung von 0x56/0x57 wurde aus der Wirkung bestimmt (Vorlauf steigt/fällt
 | 0x03 | 65,0 | Warmwasser-Soll des Reglers |
 | 0x0B | 0x0305 | Geräte-ID |
 | 0x10 | 0x0151 | Gerätekonfiguration |
-| 0x16 | 7,7 | Feststoffkessel-Fühler |
-| 0x17 | 34,5 | unklar (nicht Puffer unten – vermutlich Rücklauf) |
+| 0x16 | 7,7 | Feststoffkessel-Fühler (im Holz-/Kohleofen) |
+| 0x17 | 17–36 | Fühler Feststoff-Zulauf: Leitung vom Festbrennstoffkessel kurz vor dem Eintritt unten in den Ölkessel. Wird warm, wenn der Ölbrenner läuft, und kühlt danach ab |
 | 0x18 | −40,0 | kein Fühler |
 | 0x5A | 2 | Speicher-Status |
 
@@ -97,6 +97,10 @@ Die Richtung von 0x56/0x57 wurde aus der Wirkung bestimmt (Vorlauf steigt/fällt
 | 0x02F3 | 0x0602 | Adresse des Heizkreises |
 
 Die Brennerzähler, die das BM8 im Menü anzeigt (Laufzeit / Starts), wurden im Bereich 0x0000–0x02FF nicht gefunden.
+
+## Feststoffkessel-Funktion (P28 = 1, P29 = 50 °C)
+
+Die Pumpe des Festbrennstoffkessels läuft erst, wenn der Ofen (0x16) heiß genug ist, und taktet dann. Solange sie läuft, ist der Ölbrenner gesperrt. Ein eigenes Status-Telegramm für diese Pumpe wurde noch nicht beobachtet; Kandidaten sind die bisher immer 0 stehenden Statuswerte 0x53/0x55/0x5B/0x5D/0x5E des E6.
 
 ## Beobachtungen an der Anlage
 
