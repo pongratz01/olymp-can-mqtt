@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.4.1
+- „Heizbetrieb“: gültiges Icon (mdi:theme-light-dark)
+
 ## 0.4.0
 - Neue Entität „Heizbetrieb“ (Heizbetrieb / Absenkbetrieb) aus BM8 0x6E, jede Minute (vorläufige Zuordnung)
 - Diagnose: Heizkreis-Status 0x6E, Raum-Soll aktuell 0x12

@@ -22,7 +22,7 @@ import struct
 import sys
 import time
 
-VERSION = "0.4.0"
+VERSION = "0.4.1"
 DEVICE_ID = "olymp_h220"
 
 # ---------------------------------------------------------------- Elster-Protokoll
@@ -164,7 +164,7 @@ DERIVED = {
     "mischer_laufzeit_heute": ("Mischer-Laufzeit heute", "sensor",
                              {"device_class": "duration", "unit_of_measurement": "min", "state_class": "total_increasing"}),
     "heizbetrieb":          ("Heizbetrieb", "sensor",
-                             {"device_class": "enum", "icon": "mdi:sun-moon-stars",
+                             {"device_class": "enum", "icon": "mdi:theme-light-dark",
                               "options": sorted(set(HK_STATUS.values())) + ["unbekannt"], "expire_after": 600}),
     "programm":             ("Betriebsart", "sensor",
                              {"device_class": "enum", "icon": "mdi:radiator",
