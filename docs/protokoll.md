@@ -86,8 +86,8 @@ Die Richtung von 0x56/0x57 wurde aus der Wirkung bestimmt (Vorlauf steigt/fällt
 | 0x08 | 18,5 | Absenktemperatur |
 | 0x0A | 05.12. | Datum |
 | 0x11 | 22,2 | Raumtemperatur am BM8 |
-| 0x12 | 18,0 nachts | Raum-Soll aktuell? (tagsüber 18,7 gesehen – noch unklar) |
-| 0x6E | 2 / 1 | Heizkreis-Status: 2 = Heizbetrieb, 1 = Absenkbetrieb (vorläufig, je ein Messpunkt) |
+| 0x12 | 21,0 / 18,0 | wirksamer Raum-Soll: im Heizbetrieb Raum-Soll inkl. Drehknopf, in der Absenkung die Absenktemperatur |
+| 0x6E | 2 / 1 | Heizkreis-Status: 2 = Heizbetrieb, 1 = Absenkbetrieb |
 | 0x13, 0x013E | 60,0 | Warmwasser-Soll im BM8 – laut Anleitung nur für Heizkreis 1; bei HK2 ohne Wirkung, es gilt das WW-Soll am Kessel (E6 0x03) |
 | 0x22 | 5,0 | Kurvenabstand |
 | 0x28 / 0x29 | 80 / 10 | max. / min. Vorlauftemperatur |

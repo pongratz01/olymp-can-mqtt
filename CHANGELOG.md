@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.4.2
+- 0x12 bestätigt als wirksamer Raum-Soll (inkl. Drehknopf) → „Raum-Soll wirksam (BM8)“
+
 ## 0.4.1
 - „Heizbetrieb“: gültiges Icon (mdi:theme-light-dark)
 

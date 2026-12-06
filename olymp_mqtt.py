@@ -22,7 +22,7 @@ import struct
 import sys
 import time
 
-VERSION = "0.4.1"
+VERSION = "0.4.2"
 DEVICE_ID = "olymp_h220"
 
 # ---------------------------------------------------------------- Elster-Protokoll
@@ -125,7 +125,7 @@ BUS_VALUES = {
                           dict(expire=600, icon="mdi:cog-outline", entity_category="diagnostic")),
     "hk_status":         ("Heizkreis-Status BM8 (0x6E)", BM8, 0x6E, "i", "sensor",
                           dict(expire=600, icon="mdi:cog-outline", entity_category="diagnostic")),
-    "raum_soll_aktuell": ("Raum-Soll aktuell (0x12)",    BM8, 0x12, "t", "sensor",
+    "raum_soll_aktuell": ("Raum-Soll wirksam (BM8)",     BM8, 0x12, "t", "sensor",
                           dict(T, expire=600, entity_category="diagnostic")),
     "betriebsart":       ("Status 0x58 (BM8)",      BM8, 0x58, "n", "sensor",
                           dict(expire=1200, icon="mdi:cog-outline", entity_category="diagnostic")),
