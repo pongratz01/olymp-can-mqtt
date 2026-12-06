@@ -22,7 +22,7 @@ import struct
 import sys
 import time
 
-VERSION = "0.4.4"
+VERSION = "0.4.5"
 DEVICE_ID = "olymp_h220"
 
 # ---------------------------------------------------------------- Elster-Protokoll
@@ -208,6 +208,7 @@ POLL = [
     (BM8, 0x0112, 60),     # Betriebsart
     (BM8, 0x6E, 60),       # Heizbetrieb / Absenkung
     (E6, 0x59, 60),        # Status 0x59 (Beobachtung Feststoffbetrieb)
+    (BM8, 0x01, 60),       # Fehler des BM8 (meldet es sonst nur einmal, nie das Ende)
     (BM8, 0x12, 300),      # Raum-Soll aktuell (Beobachtung)
     (BM8, 0x010E, 3600), (BM8, 0x0116, 3600), (BM8, 0x0117, 3600),
 ]

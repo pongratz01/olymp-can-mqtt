@@ -114,7 +114,7 @@ Der Fehlercode trägt die angezeigte Fehlernummer im oberen Byte: `0x5945` → *
 | E89 | Gerätekennung – ein angeschlossenes Regelgerät erfüllt nicht die Systemanforderungen |
 | E90 / E91 | Kennung 0 und 1 am Bus / Buskennung belegt |
 
-E89 trat an dieser Anlage am 04.12. (Mischer-Störung, Regler hing), beim Neustart danach und am 06.12. mittags auf.
+E89 trat an dieser Anlage am 04.12. (Mischer-Störung, Regler hing), beim Neustart danach und am 06.12. um 13:50 auf. Am 06.12. ist die Ursache im Mitschnitt zu sehen: Bei der Geräteabfrage des BM8 (Index 0xFE, alle 10 min) antwortete der Heizkreis 0x602 einmal mit `67 02 FE 00 01` statt `67 02 FE 01 00` (Bytes vertauscht); 80 s später meldete das BM8 E89. Das BM8 meldet den Fehler nur einmal per Telegramm – das Ende sieht man nur durch Abfragen von BM8 0x01.
 
 ## Feststoffkessel-Funktion (P28 = 1, P29 = 50 °C)
 

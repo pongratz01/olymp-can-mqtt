@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.4.5
+- BM8-Fehlerstatus (0x01) wird jede Minute abgefragt: Das BM8 meldet einen Fehler nur einmal und nie dessen Ende, die Fehlermeldung blieb sonst stehen
+
 ## 0.4.4
 - Fehlermeldung im Klartext: Nummer aus dem oberen Byte (z. B. 0x5945 → E89 Gerätekennung), Tabelle aus den Anleitungen von Kesselregler und BM8
 
