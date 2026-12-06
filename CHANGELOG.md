@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.4.4
+- Fehlermeldung im Klartext: Nummer aus dem oberen Byte (z. B. 0x5945 → E89 Gerätekennung), Tabelle aus den Anleitungen von Kesselregler und BM8
+
 ## 0.4.3
 - Diagnose „E6 Status 0x59“ (jede Minute): war bei laufender Feststoffpumpe 0, sonst 1 – vermutlich Freigabe des Ölkessels (Beobachtung)
 

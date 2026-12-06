@@ -100,6 +100,22 @@ Die Richtung von 0x56/0x57 wurde aus der Wirkung bestimmt (Vorlauf steigt/fällt
 
 Die Brennerzähler, die das BM8 im Menü anzeigt (Laufzeit / Starts), wurden im Bereich 0x0000–0x02FF nicht gefunden.
 
+## Fehlermeldungen (Index 0x01)
+
+Der Fehlercode trägt die angezeigte Fehlernummer im oberen Byte: `0x5945` → **E89**. Das BM8 schickt seine Fehlermeldung an die PC-Adresse 0x680 (`D0 00 01 59 45`).
+
+| Nr. | Bedeutung (Anleitung Kesselregler / BM8) |
+|---|---|
+| E60 / E61 | Störung STB / Brenner-Störung (S3) |
+| E67–E70 | Kollektorfühler 2/1, Vorlauffühler HK2, Vorlauffühler (HK1) defekt |
+| E73–E79 | Speicherfühler unten, Solarzonenfühler, Außen-, Speicher-, Kessel-, Sammler-, Relaisfühler |
+| E80 / E81 | Raumfühler defekt / EEPROM-Fehler |
+| E83 / E84 | Raumfühler HK2 bzw. Pufferfühler unten / Feuchtefühler |
+| E89 | Gerätekennung – ein angeschlossenes Regelgerät erfüllt nicht die Systemanforderungen |
+| E90 / E91 | Kennung 0 und 1 am Bus / Buskennung belegt |
+
+E89 trat an dieser Anlage am 04.12. (Mischer-Störung, Regler hing), beim Neustart danach und am 06.12. mittags auf.
+
 ## Feststoffkessel-Funktion (P28 = 1, P29 = 50 °C)
 
 Die Pumpe des Festbrennstoffkessels läuft erst, wenn der Ofen (0x16) heiß genug ist, und taktet dann. Solange sie läuft, ist der Ölbrenner gesperrt. Ein eigenes Telegramm für die Pumpe gibt es nicht (06.12. geprüft: 0x53/0x55/0x5B/0x5D/0x5E bleiben 0). Erkennbar ist der Holzbetrieb am Feststoff-Zulauf (0x17 > ~45 °C ohne laufenden Ölbrenner). Auf Anfrage meldet der E6 unter 0x59 bei laufender Feststoffpumpe 0, sonst 1 – vermutlich die Freigabe des Ölkessels (noch zu bestätigen).

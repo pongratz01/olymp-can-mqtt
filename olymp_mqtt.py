@@ -22,7 +22,7 @@ import struct
 import sys
 import time
 
-VERSION = "0.4.3"
+VERSION = "0.4.4"
 DEVICE_ID = "olymp_h220"
 
 # ---------------------------------------------------------------- Elster-Protokoll
@@ -135,6 +135,25 @@ BUS_VALUES = {
 }
 BY_SOURCE = {(v[1], v[2]): k for k, v in BUS_VALUES.items()}
 NAMES = {E6: "E6", BM8: "BM8", HK2: "HK2"}
+
+# Fehlernummern laut Anleitung Kesselregler (RegelStar/E6) und BM8.
+# Im Bus steht die Nummer im oberen Byte des Fehlercodes (0x5945 -> E89).
+FEHLER = {
+    60: "Störung STB", 61: "Brenner-Störung (S3)",
+    67: "Kollektorfühler 2", 68: "Kollektorfühler 1", 69: "Vorlauffühler HK2", 70: "Vorlauffühler defekt",
+    73: "Speicherfühler unten", 74: "Solarzonenfühler", 75: "Außenfühler defekt", 76: "Speicherfühler defekt",
+    77: "Kesselfühler defekt", 78: "Sammlerfühler", 79: "Relais-Fühler defekt", 80: "Raumfühler defekt",
+    81: "EEPROM-Fehler", 83: "Raumfühler HK2 / Pufferfühler unten", 84: "Feuchtefühler",
+    89: "Gerätekennung (Regelgerät erfüllt Systemanforderungen nicht)", 90: "Kennung 0 und 1 am Bus",
+    91: "Buskennung belegt",
+}
+
+
+def fehler_text(code):
+    nr = code >> 8
+    name = FEHLER.get(nr)
+    return f"E{nr} {name} (0x{code:04X})" if name else f"0x{code:04X}"
+
 
 # Heizkreis-Status des BM8 (Index 0x6E, big-endian). Vorlaeufig: 05.12. Tag = 2, Absenkung = 1
 HK_STATUS = {1: "Absenkbetrieb", 2: "Heizbetrieb"}
@@ -305,7 +324,7 @@ class Olymp:
 
     def set_error(self, sender, raw, now):
         self.errors[sender] = raw
-        bad = [f"{NAMES.get(s, hex(s))}: 0x{c:04X}" for s, c in sorted(self.errors.items()) if c]
+        bad = [f"{NAMES.get(s, hex(s))}: {fehler_text(c)}" for s, c in sorted(self.errors.items()) if c]
         text = ", ".join(bad) if bad else "OK"
         self.send("fehler", text, now)
 
