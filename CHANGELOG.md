@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.4.3
+- Diagnose „E6 Status 0x59“ (jede Minute): war bei laufender Feststoffpumpe 0, sonst 1 – vermutlich Freigabe des Ölkessels (Beobachtung)
+
 ## 0.4.2
 - 0x12 bestätigt als wirksamer Raum-Soll (inkl. Drehknopf) → „Raum-Soll wirksam (BM8)“
 

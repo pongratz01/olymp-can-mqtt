@@ -102,7 +102,7 @@ Die Brennerzähler, die das BM8 im Menü anzeigt (Laufzeit / Starts), wurden im 
 
 ## Feststoffkessel-Funktion (P28 = 1, P29 = 50 °C)
 
-Die Pumpe des Festbrennstoffkessels läuft erst, wenn der Ofen (0x16) heiß genug ist, und taktet dann. Solange sie läuft, ist der Ölbrenner gesperrt. Ein eigenes Status-Telegramm für diese Pumpe wurde noch nicht beobachtet; Kandidaten sind die bisher immer 0 stehenden Statuswerte 0x53/0x55/0x5B/0x5D/0x5E des E6.
+Die Pumpe des Festbrennstoffkessels läuft erst, wenn der Ofen (0x16) heiß genug ist, und taktet dann. Solange sie läuft, ist der Ölbrenner gesperrt. Ein eigenes Telegramm für die Pumpe gibt es nicht (06.12. geprüft: 0x53/0x55/0x5B/0x5D/0x5E bleiben 0). Erkennbar ist der Holzbetrieb am Feststoff-Zulauf (0x17 > ~45 °C ohne laufenden Ölbrenner). Auf Anfrage meldet der E6 unter 0x59 bei laufender Feststoffpumpe 0, sonst 1 – vermutlich die Freigabe des Ölkessels (noch zu bestätigen).
 
 ## Betriebsart umschalten
 

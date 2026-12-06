@@ -22,7 +22,7 @@ import struct
 import sys
 import time
 
-VERSION = "0.4.2"
+VERSION = "0.4.3"
 DEVICE_ID = "olymp_h220"
 
 # ---------------------------------------------------------------- Elster-Protokoll
@@ -127,6 +127,9 @@ BUS_VALUES = {
                           dict(expire=600, icon="mdi:cog-outline", entity_category="diagnostic")),
     "raum_soll_aktuell": ("Raum-Soll wirksam (BM8)",     BM8, 0x12, "t", "sensor",
                           dict(T, expire=600, entity_category="diagnostic")),
+    # E6 0x59: tagsüber 1, bei laufender Feststoffpumpe 0 gesehen -> vermutlich Freigabe Ölkessel (Beobachtung)
+    "e6_0x59":           ("E6 Status 0x59 (Ölkessel frei?)", E6, 0x59, "on", "binary_sensor",
+                          dict(expire=600, entity_category="diagnostic")),
     "betriebsart":       ("Status 0x58 (BM8)",      BM8, 0x58, "n", "sensor",
                           dict(expire=1200, icon="mdi:cog-outline", entity_category="diagnostic")),
 }
@@ -185,6 +188,7 @@ POLL = [
     (BM8, 0x05, 3600), (BM8, 0x08, 3600), (BM8, 0x13, 3600),
     (BM8, 0x0112, 60),     # Betriebsart
     (BM8, 0x6E, 60),       # Heizbetrieb / Absenkung
+    (E6, 0x59, 60),        # Status 0x59 (Beobachtung Feststoffbetrieb)
     (BM8, 0x12, 300),      # Raum-Soll aktuell (Beobachtung)
     (BM8, 0x010E, 3600), (BM8, 0x0116, 3600), (BM8, 0x0117, 3600),
 ]
