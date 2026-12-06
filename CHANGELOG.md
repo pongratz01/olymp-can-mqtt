@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.4.6
+- „Fehlermeldung“ hat jetzt Attribute: je Fehler Gerät, Nummer, Code, Text und ein kurzer Handlungshinweis; zusätzlich `hinweis` als zusammengefasster Text (z. B. für Push-Nachrichten)
+
 ## 0.4.5
 - BM8-Fehlerstatus (0x01) wird jede Minute abgefragt: Das BM8 meldet einen Fehler nur einmal und nie dessen Ende, die Fehlermeldung blieb sonst stehen
 

@@ -22,7 +22,7 @@ import struct
 import sys
 import time
 
-VERSION = "0.4.5"
+VERSION = "0.4.6"
 DEVICE_ID = "olymp_h220"
 
 # ---------------------------------------------------------------- Elster-Protokoll
@@ -138,21 +138,44 @@ NAMES = {E6: "E6", BM8: "BM8", HK2: "HK2"}
 
 # Fehlernummern laut Anleitung Kesselregler (RegelStar/E6) und BM8.
 # Im Bus steht die Nummer im oberen Byte des Fehlercodes (0x5945 -> E89).
+FAKH = "Fachmann rufen."
+FUEHLER = "Fühler oder Kabel unterbrochen/kurzgeschlossen. " + FAKH
 FEHLER = {
-    60: "Störung STB", 61: "Brenner-Störung (S3)",
-    67: "Kollektorfühler 2", 68: "Kollektorfühler 1", 69: "Vorlauffühler HK2", 70: "Vorlauffühler defekt",
-    73: "Speicherfühler unten", 74: "Solarzonenfühler", 75: "Außenfühler defekt", 76: "Speicherfühler defekt",
-    77: "Kesselfühler defekt", 78: "Sammlerfühler", 79: "Relais-Fühler defekt", 80: "Raumfühler defekt",
-    81: "EEPROM-Fehler", 83: "Raumfühler HK2 / Pufferfühler unten", 84: "Feuchtefühler",
-    89: "Gerätekennung (Regelgerät erfüllt Systemanforderungen nicht)", 90: "Kennung 0 und 1 am Bus",
-    91: "Buskennung belegt",
+    60: ("Störung STB", "Der Sicherheitstemperaturbegrenzer hat ausgelöst – der Kessel war zu heiß. "
+         "Kessel abkühlen lassen und " + FAKH),
+    61: ("Brenner-Störung (S3)", "Brenner ist auf Störung. Ölvorrat prüfen, dann einmal die Entstörtaste am "
+         "Brenner drücken. Geht er wieder auf Störung: " + FAKH),
+    67: ("Kollektorfühler 2", FUEHLER), 68: ("Kollektorfühler 1", FUEHLER),
+    69: ("Vorlauffühler HK2", "Der Mischer kann nicht mehr richtig regeln. " + FUEHLER),
+    70: ("Vorlauffühler defekt", "Der Mischer kann nicht mehr richtig regeln. " + FUEHLER),
+    73: ("Speicherfühler unten", FUEHLER), 74: ("Solarzonenfühler", FUEHLER),
+    75: ("Außenfühler defekt", "Die Heizung rechnet mit einem Ersatzwert und heizt evtl. zu viel oder zu wenig. "
+         + FUEHLER),
+    76: ("Speicherfühler defekt", "Warmwasser/Speicher wird evtl. nicht richtig geladen. " + FUEHLER),
+    77: ("Kesselfühler defekt", "Der Kessel regelt nicht mehr richtig. " + FUEHLER),
+    78: ("Sammlerfühler", FUEHLER), 79: ("Relais-Fühler defekt", FUEHLER),
+    80: ("Raumfühler defekt", FUEHLER), 81: ("EEPROM-Fehler", "Ein Einstellwert wurde auf Werkseinstellung "
+         "zurückgesetzt. Einstellungen am Regler und am BM8 prüfen."),
+    83: ("Raumfühler HK2 / Pufferfühler unten", FUEHLER), 84: ("Feuchtefühler", FUEHLER),
+    89: ("Gerätekennung (Regelgerät erfüllt Systemanforderungen nicht)", "Meist eine kurze Störung am Bus, "
+         "die von selbst verschwindet. Bleibt sie stehen: Kessel kurz stromlos machen (RESET). "
+         "Kommt sie öfter: " + FAKH),
+    90: ("Kennung 0 und 1 am Bus", "Buskennungen der Bedienmodule prüfen (0 und 1 nicht gleichzeitig)."),
+    91: ("Buskennung belegt", "Zwei Geräte haben dieselbe Buskennung. BUS-KENNUNG am BM8 prüfen."),
 }
 
 
 def fehler_text(code):
     nr = code >> 8
-    name = FEHLER.get(nr)
+    name = FEHLER.get(nr, (None,))[0]
     return f"E{nr} {name} (0x{code:04X})" if name else f"0x{code:04X}"
+
+
+def fehler_info(sender, code):
+    nr = code >> 8
+    name, hint = FEHLER.get(nr, (None, "Unbekannter Fehlercode – im Handbuch des Kesselreglers nachsehen."))
+    return {"geraet": NAMES.get(sender, hex(sender)), "nummer": f"E{nr}" if name else None,
+            "code": f"0x{code:04X}", "text": name or "unbekannt", "hinweis": hint}
 
 
 # Heizkreis-Status des BM8 (Index 0x6E, big-endian). Vorlaeufig: 05.12. Tag = 2, Absenkung = 1
@@ -327,6 +350,9 @@ class Olymp:
         self.errors[sender] = raw
         bad = [f"{NAMES.get(s, hex(s))}: {fehler_text(c)}" for s, c in sorted(self.errors.items()) if c]
         text = ", ".join(bad) if bad else "OK"
+        infos = [fehler_info(s, c) for s, c in sorted(self.errors.items()) if c]
+        attrs = {"fehler": infos, "hinweis": " ".join(i["hinweis"] for i in infos)}
+        self.send("fehler/attr", json.dumps(attrs, ensure_ascii=False), now)
         self.send("fehler", text, now)
 
     def edges(self, key, old, val, now):
@@ -486,6 +512,8 @@ class Mqtt:
                     "origin": {"name": "olymp-mqtt", "sw": VERSION}}
             for k, val in extra.items():
                 conf["expire_after" if k == "expire" else k] = val
+            if key == "fehler":
+                conf["json_attributes_topic"] = f"{self.base}/fehler/attr"
             self.cl.publish(f"{self.disc}/{comp}/{DEVICE_ID}/{key}/config", json.dumps(conf), retain=True)
 
     def status(self, online):
