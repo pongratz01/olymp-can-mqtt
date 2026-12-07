@@ -22,7 +22,7 @@ import struct
 import sys
 import time
 
-VERSION = "0.5.0"
+VERSION = "0.5.1"
 DEVICE_ID = "olymp_h220"
 
 # ---------------------------------------------------------------- Elster-Protokoll
@@ -112,7 +112,7 @@ BUS_VALUES = {
                           dict(expire=1200, icon="mdi:water-boiler")),
     # --- nur mit aktiver Abfrage ---
     "feststoffkessel":   ("Feststoffkessel-Temperatur",  E6,  0x16, "t", "sensor", dict(T, expire=1200)),
-    "e6_fuehler_17":     ("Fühler Feststoff-Zulauf (0x17)",              E6,  0x17, "t", "sensor", dict(T, expire=1200, entity_category="diagnostic")),
+    "e6_fuehler_17":     ("Feststoff-Zulauf",            E6,  0x17, "t", "sensor", dict(T, expire=1200)),
     "raum_ist":          ("Raumtemperatur BM8",          BM8, 0x11, "t", "sensor", dict(T, expire=600)),
     "raum_soll_1":       ("Raum-Soll 1 (BM8)",           BM8, 0x05, "t", "sensor", dict(T, expire=10800, entity_category="diagnostic")),
     "raum_soll_absenk":  ("Absenktemperatur (BM8)",      BM8, 0x08, "t", "sensor", dict(T, expire=10800, entity_category="diagnostic")),

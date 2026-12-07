@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.5.1
+- „Feststoff-Zulauf“ (E6 0x17) ist bestätigt und steht jetzt bei den normalen Sensoren statt unter Diagnose
+
 ## 0.5.0
 - E6 0x59 bestätigt als Freigabe des Ölkessels → „Ölkessel freigegeben“
 - Neue Entität „Holzofen heizt“ (an, solange die Feststoffpumpe den Ölbrenner sperrt)
