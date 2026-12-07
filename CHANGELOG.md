@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.5.2
+- E6 0x17 heißt jetzt „Feststoff-Rücklauf“ (Anschluss unten am Ölkessel, Wasser Richtung Holzofen)
+
 ## 0.5.1
 - „Feststoff-Zulauf“ (E6 0x17) ist bestätigt und steht jetzt bei den normalen Sensoren statt unter Diagnose
 
