@@ -13,6 +13,7 @@ Beispiele:
   python3 olymp_query.py 0x0003 0x0002 0x000E           # an den E6
   python3 olymp_query.py --to 0x302 0x0003              # an das BM8
   python3 olymp_query.py --scan 0x0000-0x00FF           # Bereich durchsuchen (langsam)
+  python3 olymp_query.py --watch 0x0051 0x0053 0x0059   # laufend, nur Änderungen
 """
 import argparse
 import re
@@ -91,6 +92,8 @@ def main():
     ap.add_argument("--iface", default="can0")
     ap.add_argument("--pause", type=float, default=0.4, help="Sekunden zwischen Anfragen (min. 0.2)")
     ap.add_argument("--all", action="store_true", help="beim Scan auch FFFF/keine Antwort zeigen")
+    ap.add_argument("--watch", action="store_true",
+                    help="Indizes immer wieder abfragen und nur Änderungen mit Uhrzeit zeigen (Strg+C beendet)")
     a = ap.parse_args()
 
     target, sender = parse_index(a.to), parse_index(a.sender)
@@ -109,17 +112,36 @@ def main():
     s.settimeout(0.1)
     pause = max(a.pause, 0.2)
     print(f"Frage {DEVICES.get(target, hex(target))} ({hex(target)}) als {hex(sender)}, {len(indices)} Index/Indizes")
-    for i, idx in enumerate(indices):
-        try:
-            s.send(read_request(sender, target, idx, a.fa))
-        except OSError as e:
-            sys.exit(f"Senden fehlgeschlagen: {e}")
+    def ask(idx):
+        s.send(read_request(sender, target, idx, a.fa))
         raw, until = None, time.time() + 1.5
         while time.time() < until and raw is None:
             try:
                 raw = answer(s.recv(16), sender, target, idx)
             except socket.timeout:
                 pass
+        return raw
+
+    if a.watch:
+        last = {}
+        print("Beobachte – nur Änderungen werden gezeigt (Strg+C beendet)", flush=True)
+        try:
+            while True:
+                for idx in indices:
+                    raw = ask(idx)
+                    if raw is not None and raw != last.get(idx):
+                        mark = "" if idx not in last else "   <-- GEÄNDERT"
+                        print(f"{time.strftime('%H:%M:%S')}  0x{idx:04X}: {show(raw)}{mark}", flush=True)
+                        last[idx] = raw
+                    time.sleep(pause)
+        except KeyboardInterrupt:
+            return
+
+    for i, idx in enumerate(indices):
+        try:
+            raw = ask(idx)
+        except OSError as e:
+            sys.exit(f"Senden fehlgeschlagen: {e}")
         if a.all or not a.scan or raw not in (None, 0xFFFF, 0x8000, REJECT):
             print(f"  0x{idx:04X}: {show(raw)}", flush=True)
         if a.scan and i % 32 == 31:

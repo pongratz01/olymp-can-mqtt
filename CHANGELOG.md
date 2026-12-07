@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.5.3
+- Neue Entität „Brennerstatus“: Läuft / Bereit / Gesperrt (Holzofen)
+
 ## 0.5.2
 - E6 0x17 heißt jetzt „Feststoff-Rücklauf“ (Anschluss unten am Ölkessel, Wasser Richtung Holzofen)
 

@@ -22,7 +22,7 @@ import struct
 import sys
 import time
 
-VERSION = "0.5.2"
+VERSION = "0.5.3"
 DEVICE_ID = "olymp_h220"
 
 # ---------------------------------------------------------------- Elster-Protokoll
@@ -215,6 +215,9 @@ DERIVED = {
     "programm":             ("Betriebsart", "sensor",
                              {"device_class": "enum", "icon": "mdi:radiator",
                               "options": sorted(set(PROGRAMME.values())) + ["unbekannt"], "expire_after": 600}),
+    "brenner_status":       ("Brennerstatus", "sensor",
+                             {"device_class": "enum", "icon": "mdi:fire",
+                              "options": ["Läuft", "Bereit", "Gesperrt (Holzofen)"], "expire_after": 1200}),
     "holzbetrieb":          ("Holzofen heizt", "binary_sensor",
                              {"icon": "mdi:fireplace", "expire_after": 600}),
     "mischer_alarm":        ("Mischer reagiert nicht", "binary_sensor", {"device_class": "problem"}),
@@ -327,6 +330,8 @@ class Olymp:
         self.send(key, val, now)
         if key == "e6_0x59":
             self.send("holzbetrieb", not val, now)
+        if key in ("brenner", "e6_0x59"):
+            self.send_brenner_status(now)
         if key == "hk_status":
             if val not in HK_STATUS:
                 print(f"Unbekannter Heizkreis-Status {val} - bitte melden", flush=True)
@@ -335,6 +340,18 @@ class Olymp:
             if val not in PROGRAMME:
                 print(f"Unbekannte Betriebsart {val} - bitte melden", flush=True)
             self.send("programm", PROGRAMME.get(val, "unbekannt"), now)
+
+    def send_brenner_status(self, now):
+        brenner, frei = self.get("brenner", 1200, now), self.get("e6_0x59", 600, now)
+        if brenner:
+            status = "Läuft"
+        elif frei is False:
+            status = "Gesperrt (Holzofen)"
+        elif brenner is False:
+            status = "Bereit"
+        else:
+            return
+        self.send("brenner_status", status, now)
 
     def clock(self, raw, now):
         """Uhrzeit vom Bus (Low-Byte Stunde, High-Byte Minute) mit echter Zeit vergleichen."""

@@ -11,7 +11,7 @@
 | Bereich | Entitäten |
 |---|---|
 | Temperaturen | Außen, Kessel Ist/Soll, Kessel-Anforderung des Heizkreises, Warmwasser Ist/Soll, Vorlauf Ist/Soll |
-| Zustände | Brenner, Heizkreispumpe, Mischer fährt wärmer / kälter, Warmwasser-Freigabe |
+| Zustände | Brenner, Brennerstatus (Läuft / Bereit / Gesperrt durch Holzofen), Heizkreispumpe, Mischer fährt wärmer / kälter, Warmwasser-Freigabe |
 | Zähler | Brennerstarts, Brennerlaufzeit, Ölverbrauch (gesamt und heute), Mischer-Fahrten und -Laufzeit heute |
 | Überwachung | „Mischer reagiert nicht“ (Vorlauf zu lange zu weit über Soll), Fehlermeldung im Klartext mit Handlungshinweis (Attribut `hinweis`), Uhr-Abweichung der Heizung |
 | Mit aktiver Abfrage | Heizbetrieb/Absenkung, Holzofen heizt / Ölkessel freigegeben, Betriebsart (Automatik 1/2, Tag, Nacht, Sommer, Bereitschaft), Raumtemperatur am BM8, Feststoffkessel-Temperatur, Heizkurve, Heizgrenzen, Raum-Soll, Absenktemperatur, Warmwasser-Soll des BM8, Programmschalter |
