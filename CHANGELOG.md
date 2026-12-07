@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.5.0
+- E6 0x59 bestätigt als Freigabe des Ölkessels → „Ölkessel freigegeben“
+- Neue Entität „Holzofen heizt“ (an, solange die Feststoffpumpe den Ölbrenner sperrt)
+
 ## 0.4.6
 - „Fehlermeldung“ hat jetzt Attribute: je Fehler Gerät, Nummer, Code, Text und ein kurzer Handlungshinweis; zusätzlich `hinweis` als zusammengefasster Text (z. B. für Push-Nachrichten)
 

@@ -22,7 +22,7 @@ import struct
 import sys
 import time
 
-VERSION = "0.4.6"
+VERSION = "0.5.0"
 DEVICE_ID = "olymp_h220"
 
 # ---------------------------------------------------------------- Elster-Protokoll
@@ -127,8 +127,9 @@ BUS_VALUES = {
                           dict(expire=600, icon="mdi:cog-outline", entity_category="diagnostic")),
     "raum_soll_aktuell": ("Raum-Soll wirksam (BM8)",     BM8, 0x12, "t", "sensor",
                           dict(T, expire=600, entity_category="diagnostic")),
-    # E6 0x59: tagsüber 1, bei laufender Feststoffpumpe 0 gesehen -> vermutlich Freigabe Ölkessel (Beobachtung)
-    "e6_0x59":           ("E6 Status 0x59 (Ölkessel frei?)", E6, 0x59, "on", "binary_sensor",
+    # E6 0x59 = Freigabe Ölkessel (bestätigt 06./07.12.: 0 solange die Feststoffpumpe läuft, 1 danach -
+    # der Brenner startete eine Minute nach dem Wechsel auf 1)
+    "e6_0x59":           ("Ölkessel freigegeben", E6, 0x59, "on", "binary_sensor",
                           dict(expire=600, entity_category="diagnostic")),
     "betriebsart":       ("Status 0x58 (BM8)",      BM8, 0x58, "n", "sensor",
                           dict(expire=1200, icon="mdi:cog-outline", entity_category="diagnostic")),
@@ -214,6 +215,8 @@ DERIVED = {
     "programm":             ("Betriebsart", "sensor",
                              {"device_class": "enum", "icon": "mdi:radiator",
                               "options": sorted(set(PROGRAMME.values())) + ["unbekannt"], "expire_after": 600}),
+    "holzbetrieb":          ("Holzofen heizt", "binary_sensor",
+                             {"icon": "mdi:fireplace", "expire_after": 600}),
     "mischer_alarm":        ("Mischer reagiert nicht", "binary_sensor", {"device_class": "problem"}),
     "uhr_abweichung":       ("Uhr-Abweichung Heizung", "sensor",
                              {"unit_of_measurement": "min", "state_class": "measurement",
@@ -230,7 +233,7 @@ POLL = [
     (BM8, 0x05, 3600), (BM8, 0x08, 3600), (BM8, 0x13, 3600),
     (BM8, 0x0112, 60),     # Betriebsart
     (BM8, 0x6E, 60),       # Heizbetrieb / Absenkung
-    (E6, 0x59, 60),        # Status 0x59 (Beobachtung Feststoffbetrieb)
+    (E6, 0x59, 60),        # Freigabe Ölkessel / Holzbetrieb
     (BM8, 0x01, 60),       # Fehler des BM8 (meldet es sonst nur einmal, nie das Ende)
     (BM8, 0x12, 300),      # Raum-Soll aktuell (Beobachtung)
     (BM8, 0x010E, 3600), (BM8, 0x0116, 3600), (BM8, 0x0117, 3600),
@@ -322,6 +325,8 @@ class Olymp:
         self.v[key] = (val, now)
         self.edges(key, old, val, now)
         self.send(key, val, now)
+        if key == "e6_0x59":
+            self.send("holzbetrieb", not val, now)
         if key == "hk_status":
             if val not in HK_STATUS:
                 print(f"Unbekannter Heizkreis-Status {val} - bitte melden", flush=True)

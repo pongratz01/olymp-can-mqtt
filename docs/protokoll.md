@@ -76,6 +76,7 @@ Die Richtung von 0x56/0x57 wurde aus der Wirkung bestimmt (Vorlauf steigt/fällt
 | 0x16 | 7,7 | Feststoffkessel-Fühler (im Holz-/Kohleofen) |
 | 0x17 | 17–36 | Fühler Feststoff-Zulauf: Leitung vom Festbrennstoffkessel kurz vor dem Eintritt unten in den Ölkessel. Wird warm, wenn der Ölbrenner läuft, und kühlt danach ab |
 | 0x18 | −40,0 | kein Fühler |
+| 0x59 | 1 / 0 | Freigabe Ölkessel (0 = Feststoffpumpe läuft, Brenner gesperrt) |
 | 0x5A | 2 | Speicher-Status |
 
 ### BM8 (Scan 0x0000–0x02FF)
@@ -118,7 +119,7 @@ E89 trat an dieser Anlage am 04.12. (Mischer-Störung, Regler hing), beim Neusta
 
 ## Feststoffkessel-Funktion (P28 = 1, P29 = 50 °C)
 
-Die Pumpe des Festbrennstoffkessels läuft erst, wenn der Ofen (0x16) heiß genug ist, und taktet dann. Solange sie läuft, ist der Ölbrenner gesperrt. Ein eigenes Telegramm für die Pumpe gibt es nicht (06.12. geprüft: 0x53/0x55/0x5B/0x5D/0x5E bleiben 0). Erkennbar ist der Holzbetrieb am Feststoff-Zulauf (0x17 > ~45 °C ohne laufenden Ölbrenner). Auf Anfrage meldet der E6 unter 0x59 bei laufender Feststoffpumpe 0, sonst 1 – vermutlich die Freigabe des Ölkessels (noch zu bestätigen).
+Die Pumpe des Festbrennstoffkessels läuft erst, wenn der Ofen (0x16) heiß genug ist, und taktet dann. Solange sie läuft, ist der Ölbrenner gesperrt. Ein eigenes Telegramm für die Pumpe gibt es nicht (06.12. geprüft: 0x53/0x55/0x5B/0x5D/0x5E bleiben 0). Erkennbar ist der Holzbetrieb am Feststoff-Zulauf (0x17 > ~45 °C ohne laufenden Ölbrenner). **E6 0x59 (nur auf Anfrage) = Freigabe des Ölkessels:** 0, solange die Feststoffpumpe läuft, sonst 1. Bestätigt am 06./07.12.: Wechsel auf 1 um 23:55 bei Ofentemperatur 47 °C (unter P29 = 50 °C), der Ölbrenner startete eine Minute später.
 
 ## Betriebsart umschalten
 
