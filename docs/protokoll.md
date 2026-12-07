@@ -119,7 +119,7 @@ E89 trat an dieser Anlage am 04.12. (Mischer-Störung, Regler hing), beim Neusta
 
 ## Feststoffkessel-Funktion (P28 = 1, P29 = 50 °C)
 
-Die Pumpe des Festbrennstoffkessels läuft erst, wenn der Ofen (0x16) heiß genug ist, und taktet dann. Solange sie läuft, ist der Ölbrenner gesperrt. Ein eigenes Telegramm für die Pumpe gibt es nicht (06.12. geprüft: 0x53/0x55/0x5B/0x5D/0x5E bleiben 0). Erkennbar ist der Holzbetrieb am Feststoff-Rücklauf (0x17 > ~45 °C ohne laufenden Ölbrenner). **E6 0x59 (nur auf Anfrage) = Freigabe des Ölkessels:** 0, solange die Feststoffpumpe läuft, sonst 1. Bestätigt am 06./07.12.: Wechsel auf 1 um 23:55 bei Ofentemperatur 47 °C (unter P29 = 50 °C), der Ölbrenner startete eine Minute später.
+Die Pumpe des Festbrennstoffkessels läuft erst, wenn der Ofen (0x16) heiß genug ist, und taktet dann. Solange sie läuft, ist der Ölbrenner gesperrt. Ein eigenes Telegramm für die Pumpe gibt es nicht (06.12. geprüft: 0x53/0x55/0x5B/0x5D/0x5E bleiben 0). Erkennbar ist der Holzbetrieb am Feststoff-Rücklauf (0x17 > ~45 °C ohne laufenden Ölbrenner). **E6 0x59 (nur auf Anfrage) = Freigabe des Ölkessels:** 0, solange die Feststoffpumpe läuft, sonst 1. Bestätigt am 06./07.12.: Wechsel auf 1 um 23:55 bei Ofentemperatur 47 °C (unter P29 = 50 °C), der Ölbrenner startete eine Minute später. Am 07.12. bei laufender Abfrage alle ~3 s (`olymp_query.py --watch` über 0x51–0x5E): 0x59 sprang beim Anlaufen der Feststoffpumpe um 12:52:20 auf 0, alle anderen Statuswerte blieben unverändert – auch kein kurzes Umschalten. 0x59 ist damit das einzige Signal für die Feststoffpumpe.
 
 ## Betriebsart umschalten
 
