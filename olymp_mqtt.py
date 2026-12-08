@@ -22,7 +22,7 @@ import struct
 import sys
 import time
 
-VERSION = "0.5.3"
+VERSION = "0.6.0"
 DEVICE_ID = "olymp_h220"
 
 # ---------------------------------------------------------------- Elster-Protokoll
@@ -215,6 +215,8 @@ DERIVED = {
     "programm":             ("Betriebsart", "sensor",
                              {"device_class": "enum", "icon": "mdi:radiator",
                               "options": sorted(set(PROGRAMME.values())) + ["unbekannt"], "expire_after": 600}),
+    "holz_nachlegen":       ("Holz nachlegen", "binary_sensor",
+                             {"icon": "mdi:fireplace-off", "expire_after": 1200}),
     "brenner_status":       ("Brennerstatus", "sensor",
                              {"device_class": "enum", "icon": "mdi:fire",
                               "options": ["Läuft", "Bereit", "Gesperrt (Holzofen)"], "expire_after": 1200}),
@@ -263,6 +265,8 @@ class Olymp:
         self.last_save = 0
         self.alarm_since = None
         self.alarm = False
+        self.ofen_hist = []               # (zeit, Ofentemperatur) der letzten ~90 min
+        self.nachlegen = None
         self.events = []                  # fuer --dry-run
         self.c = {"starts": 0, "laufzeit_s": 0.0, "day": None,
                   "starts_d": 0, "laufzeit_d_s": 0.0, "mischer_n_d": 0, "mischer_s_d": 0.0}
@@ -330,6 +334,10 @@ class Olymp:
         self.send(key, val, now)
         if key == "e6_0x59":
             self.send("holzbetrieb", not val, now)
+            if val and self.nachlegen:          # Pumpe aus -> Ofen ist aus, keine Erinnerung mehr
+                self.set_nachlegen(False, now)
+        if key == "feststoffkessel":
+            self.check_nachlegen(val, now)
         if key in ("brenner", "e6_0x59"):
             self.send_brenner_status(now)
         if key == "hk_status":
@@ -340,6 +348,32 @@ class Olymp:
             if val not in PROGRAMME:
                 print(f"Unbekannte Betriebsart {val} - bitte melden", flush=True)
             self.send("programm", PROGRAMME.get(val, "unbekannt"), now)
+
+    def set_nachlegen(self, on, now):
+        if on != self.nachlegen:
+            self.events.append((now, "Holz nachlegen" if on else "Holz nachlegen: erledigt/aus"))
+        self.nachlegen = on
+        self.send("holz_nachlegen", on, now, force=True)
+
+    def check_nachlegen(self, ofen, now):
+        """Erinnerung, wenn der Holzofen ausbrennt: Pumpe läuft noch, Ofen unter Schwelle
+        und seit ~30 min deutlich fallend. Aus, sobald er wieder steigt (nachgelegt)
+        oder die Pumpe abschaltet."""
+        c = self.cfg
+        self.ofen_hist = [(t, v) for t, v in self.ofen_hist if now - t <= 90 * 60] + [(now, ofen)]
+        holz = self.get("e6_0x59", 600, now) is False
+        old = [v for t, v in self.ofen_hist if now - t >= c["holz_minuten"] * 60]
+        ref = old[-1] if old else None
+        recent = [v for t, v in self.ofen_hist if now - t <= 20 * 60]
+        if not holz:
+            on = False
+        elif self.nachlegen and ofen >= min(recent) + c["holz_abfall"]:
+            on = False                           # steigt wieder -> nachgelegt
+        elif ref is not None and ofen <= c["holz_unter"] and ref - ofen >= c["holz_abfall"]:
+            on = True
+        else:
+            on = bool(self.nachlegen)
+        self.set_nachlegen(on, now)
 
     def send_brenner_status(self, now):
         brenner, frei = self.get("brenner", 1200, now), self.get("e6_0x59", 600, now)
@@ -652,6 +686,9 @@ def load_config(path):
         "oel_l_h": float(g("kessel", "oel_liter_pro_stunde", "2.26")),
         "alarm_delta": float(g("kessel", "alarm_vorlauf_ueber_soll", "8")),
         "alarm_minutes": float(g("kessel", "alarm_minuten", "30")),
+        "holz_unter": float(g("holzofen", "nachlegen_unter", "65")),
+        "holz_abfall": float(g("holzofen", "nachlegen_abfall_k", "3")),
+        "holz_minuten": float(g("holzofen", "nachlegen_minuten", "30")),
     }
 
 

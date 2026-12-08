@@ -24,3 +24,10 @@ alarm_minuten = 30
 # true  = zusaetzlich einige Werte regelmaessig per LESE-Anfrage holen (can0 ohne listen-only)
 aktiv = false
 absender = 0x700
+
+[holzofen]
+# Erinnerung "Holz nachlegen": Ofen unter dieser Temperatur ...
+nachlegen_unter = 65
+# ... und in dieser Zeit um mindestens so viele K gefallen
+nachlegen_minuten = 30
+nachlegen_abfall_k = 3

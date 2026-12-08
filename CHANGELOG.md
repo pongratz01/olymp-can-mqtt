@@ -1,5 +1,8 @@
 # Änderungen
 
+## 0.6.0
+- Neue Entität „Holz nachlegen“: an, wenn der Holzofen ausbrennt (Feststoffpumpe läuft noch, Ofen unter 65 °C und in 30 min um mindestens 3 K gefallen); aus nach dem Nachlegen (Ofen steigt wieder) oder wenn die Pumpe abschaltet. Einstellbar unter `[holzofen]`
+
 ## 0.5.3
 - Neue Entität „Brennerstatus“: Läuft / Bereit / Gesperrt (Holzofen)
 
